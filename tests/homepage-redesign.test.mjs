@@ -22,6 +22,14 @@ test("homepage payment cards retain all routes without emoji icons", () => {
   assert.doesNotMatch(homepage, /[💳📱🛍️🛒]/);
 });
 
+test("homepage uses the provided payment brand assets while keeping the bank card inline icon", () => {
+  for (const asset of ["applepay", "stcpay", "tabby", "tamara"]) {
+    assert.match(homepage, new RegExp(`src="shared/icons/${asset}\\.svg"`));
+  }
+
+  assert.match(homepage, /card-icon--card[\s\S]*?<svg/);
+});
+
 test("homepage preserves order ID persistence, validation, and URL encoding", () => {
   assert.match(homepage, /localStorage\.getItem\("demo_orderId"\)/);
   assert.match(homepage, /localStorage\.setItem\("demo_orderId"/);
