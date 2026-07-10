@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#0b1f3a" />
     <title>Payment JS SDK | 支付集成示例</title>
     <link rel="stylesheet" href="shared/payment.css" />
+    <script src="shared/environment.js"></script>
   </head>
   <body class="sdk-home">
     <header class="sdk-home__header">
@@ -17,7 +18,12 @@
           <span>Payment JS SDK</span>
         </a>
         <div class="sdk-home__nav">
-          <span class="sdk-home__environment"><span aria-hidden="true"></span> Sandbox</span>
+          <label class="sdk-home__environment-select" for="environmentSelect">运行环境</label>
+          <select id="environmentSelect" aria-label="选择运行环境">
+            <option value="local">本地开发</option>
+            <option value="sandbox">沙箱环境</option>
+            <option value="saudipays">SaudiPays 沙箱环境</option>
+          </select>
         </div>
       </div>
     </header>
@@ -97,6 +103,11 @@
     <script>
       const input = document.getElementById("orderIdInput");
       const hint = document.getElementById("orderHint");
+      const environmentSelect = document.getElementById("environmentSelect");
+      const availableEnvironments = getAvailablePaymentEnvironments();
+      [...environmentSelect.options].forEach((option) => { option.hidden = !availableEnvironments.includes(option.value); });
+      environmentSelect.value = PAYMENT_ENV;
+      environmentSelect.addEventListener("change", () => { window.PAYMENT_ENV = setPaymentEnvironment(environmentSelect.value); });
       const saved = localStorage.getItem("demo_orderId");
       if (saved) input.value = saved;
 
@@ -114,7 +125,7 @@
           const orderId = input.value.trim();
           if (!orderId) { showError(); return; }
           const page = card.dataset.page;
-          window.location.href = `${page}?orderId=${encodeURIComponent(orderId)}`;
+          window.location.href = `${page}?orderId=${encodeURIComponent(orderId)}&env=${encodeURIComponent(PAYMENT_ENV)}`;
         });
       });
     </script>

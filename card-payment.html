@@ -5,13 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>银行卡支付 — SDK 示例</title>
     <link rel="stylesheet" href="shared/payment.css" />
+    <script src="shared/environment.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
   </head>
   <body>
     <header class="page-header">
       <a class="back-link" href="index.html">← 返回首页</a>
       <h1>银行卡支付示例</h1>
-      <span class="env-badge">沙箱环境</span>
+      <span class="env-badge" id="environmentLabel">沙箱环境</span>
     </header>
 
     <div class="demo-layout">
@@ -62,7 +63,6 @@
     </div>
 
     <!-- Payment JS SDK（沙箱环境） -->
-    <script src="https://h5-dev.gccpay.cn/jssdk/gccpay.payment.sdk.1.0.0.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 
     <script>
@@ -94,6 +94,7 @@
 
       const JS_SOURCE = `const initializePayment = async (orderId) => {
   try {
+    await loadPaymentSdk();
     const paymentInstance = new PaymentSDK(
       orderId,
       'cardpay',       // 支付方式
@@ -152,6 +153,7 @@ initializePayment(orderId);`;
 
       const initializePayment = async (orderId) => {
         try {
+          await loadPaymentSdk();
           if (!orderId) {
             throw new Error('缺少 orderId，请从 index.html 传入有效订单号。');
           }
@@ -207,6 +209,7 @@ initializePayment(orderId);`;
       };
 
       const urlParams = new URLSearchParams(window.location.search);
+      document.getElementById('environmentLabel').textContent = PAYMENT_ENV_CONFIG.label;
       const orderId = urlParams.get('orderId');
       initializePayment(orderId);
     </script>

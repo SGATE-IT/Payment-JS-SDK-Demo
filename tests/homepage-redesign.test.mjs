@@ -5,6 +5,7 @@ import test from "node:test";
 const homepage = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const styles = await readFile(new URL("../shared/payment.css", import.meta.url), "utf8");
 const demoPages = await Promise.all(["card-payment.html", "apple-pay.html", "stc-pay.html", "tabby.html", "tamara.html"].map((page) => readFile(new URL(`../${page}`, import.meta.url), "utf8")));
+const environmentScript = await readFile(new URL("../shared/environment.js", import.meta.url), "utf8").catch(() => "");
 
 test("homepage uses the enterprise SDK portal structure", () => {
   assert.match(homepage, /<body class="sdk-home">/);
@@ -64,4 +65,22 @@ test("payment demo pages share the enterprise layout contract", () => {
   assert.match(styles, /\.payment-card \{[^}]*border: 1px solid var\(--sdk-border\);/s);
   assert.match(styles, /\.code-panel \{[^}]*background: var\(--sdk-navy-deep\);/s);
   assert.match(styles, /@media \(max-width: 900px\)/);
+});
+
+test("environment switching exposes the three SDK endpoints and host restrictions", () => {
+  assert.match(environmentScript, /http:\/\/localhost:9000\/jssdk\/gccpay\.payment\.sdk\.1\.0\.0\.js/);
+  assert.match(environmentScript, /https:\/\/h5-dev\.gccpay\.cn\/jssdk\/gccpay\.payment\.sdk\.1\.0\.0\.js/);
+  assert.match(environmentScript, /https:\/\/cashier-uat\.saudipays\.cn\/jssdk\/saudipays\.payment\.sdk\.1\.0\.0\.js/);
+  assert.match(environmentScript, /localhost.*www\.jssdk\.loc/s);
+  assert.match(environmentScript, /sandbox/);
+});
+
+test("all demo pages load the selected SDK dynamically", () => {
+  assert.match(homepage, /id="environmentSelect"/);
+  assert.match(homepage, /PAYMENT_ENV = setPaymentEnvironment/);
+  for (const page of demoPages) {
+    assert.match(page, /src="shared\/environment\.js"/);
+    assert.doesNotMatch(page, /src="https:\/\/h5-dev\.gccpay\.cn\/jssdk\//);
+    assert.match(page, /await loadPaymentSdk\(\)/);
+  }
 });
