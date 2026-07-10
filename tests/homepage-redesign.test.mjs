@@ -28,3 +28,9 @@ test("homepage preserves order ID persistence, validation, and URL encoding", ()
   assert.match(homepage, /showError\(\)/);
   assert.match(homepage, /encodeURIComponent\(orderId\)/);
 });
+
+test("homepage keeps the navigation focused on payment testing", () => {
+  assert.doesNotMatch(homepage, /集成文档/);
+  assert.doesNotMatch(homepage, /查看接入说明/);
+  assert.doesNotMatch(homepage, /href="README\.md"/);
+});
