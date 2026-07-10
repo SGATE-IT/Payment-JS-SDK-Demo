@@ -1,0 +1,30 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const homepage = await readFile(new URL("../index.html", import.meta.url), "utf8");
+
+test("homepage uses the enterprise SDK portal structure", () => {
+  assert.match(homepage, /<body class="sdk-home">/);
+  assert.match(homepage, /class="sdk-home__header"/);
+  assert.match(homepage, /class="sdk-home__hero"/);
+  assert.match(homepage, /class="sdk-home__order-card"/);
+  assert.match(homepage, /class="sdk-home__methods"/);
+  assert.match(homepage, /<label for="orderIdInput">平台订单号<\/label>/);
+});
+
+test("homepage payment cards retain all routes without emoji icons", () => {
+  for (const page of ["card-payment.html", "apple-pay.html", "stc-pay.html", "tabby.html", "tamara.html"]) {
+    assert.match(homepage, new RegExp(`href="${page}" data-page="${page}"`));
+  }
+
+  assert.match(homepage, /<svg[^>]*aria-hidden="true"/);
+  assert.doesNotMatch(homepage, /[💳📱🛍️🛒]/);
+});
+
+test("homepage preserves order ID persistence, validation, and URL encoding", () => {
+  assert.match(homepage, /localStorage\.getItem\("demo_orderId"\)/);
+  assert.match(homepage, /localStorage\.setItem\("demo_orderId"/);
+  assert.match(homepage, /showError\(\)/);
+  assert.match(homepage, /encodeURIComponent\(orderId\)/);
+});
