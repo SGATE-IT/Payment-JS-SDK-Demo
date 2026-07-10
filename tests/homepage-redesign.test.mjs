@@ -84,3 +84,8 @@ test("all demo pages load the selected SDK dynamically", () => {
     assert.match(page, /await loadPaymentSdk\(\)/);
   }
 });
+
+test("environment selector omits the visible label and keeps the arrow inset", () => {
+  assert.doesNotMatch(homepage, /class="sdk-home__environment-select"/);
+  assert.match(styles, /\.sdk-home__nav select \{[^}]*appearance: none;[^}]*background-position: right 12px center;/s);
+});
