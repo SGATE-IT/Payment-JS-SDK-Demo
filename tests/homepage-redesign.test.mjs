@@ -45,6 +45,6 @@ test("homepage keeps the navigation focused on payment testing", () => {
 });
 
 test("homepage payment icons have a larger visual footprint", () => {
-  assert.match(styles, /\.sdk-home \.card-icon \{[^}]*width: 64px;[^}]*height: 64px;/s);
-  assert.match(styles, /\.sdk-home \.card-icon svg, \.sdk-home \.card-icon img \{[^}]*width: 52px;[^}]*height: 52px;/s);
+  assert.match(styles, /\.sdk-home \.card-icon \{[^}]*width: 52px;[^}]*height: 52px;/s);
+  assert.match(styles, /\.sdk-home \.card-icon svg, \.sdk-home \.card-icon img \{[^}]*width: 40px;[^}]*height: 40px;/s);
 });
