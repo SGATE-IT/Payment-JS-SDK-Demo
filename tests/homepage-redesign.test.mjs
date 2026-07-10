@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const homepage = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const styles = await readFile(new URL("../shared/payment.css", import.meta.url), "utf8");
 
 test("homepage uses the enterprise SDK portal structure", () => {
   assert.match(homepage, /<body class="sdk-home">/);
@@ -41,4 +42,9 @@ test("homepage keeps the navigation focused on payment testing", () => {
   assert.doesNotMatch(homepage, /集成文档/);
   assert.doesNotMatch(homepage, /查看接入说明/);
   assert.doesNotMatch(homepage, /href="README\.md"/);
+});
+
+test("homepage payment icons have a larger visual footprint", () => {
+  assert.match(styles, /\.sdk-home \.card-icon \{[^}]*width: 64px;[^}]*height: 64px;/s);
+  assert.match(styles, /\.sdk-home \.card-icon svg, \.sdk-home \.card-icon img \{[^}]*width: 52px;[^}]*height: 52px;/s);
 });

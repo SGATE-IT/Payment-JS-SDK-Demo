@@ -307,8 +307,8 @@ button#submit:active {
 .sdk-home .index-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: none; margin: 0; padding: 0; }
 .sdk-home .demo-card { position: relative; min-height: 255px; padding: 25px; border: 1px solid var(--sdk-border); border-radius: 14px; background: var(--sdk-surface); box-shadow: 0 8px 24px rgba(15, 35, 63, 0.06); cursor: pointer; transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease; }
 .sdk-home .demo-card:hover { border-color: var(--sdk-teal); box-shadow: 0 14px 32px rgba(15, 35, 63, 0.12); }
-.sdk-home .card-icon { display: grid; place-items: center; width: 43px; height: 43px; margin-bottom: 17px; border-radius: 11px; }
-.sdk-home .card-icon svg, .sdk-home .card-icon img { width: 23px; height: 23px; object-fit: contain; }
+.sdk-home .card-icon { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 17px; border-radius: 14px; }
+.sdk-home .card-icon svg, .sdk-home .card-icon img { width: 52px; height: 52px; object-fit: contain; }
 .sdk-home .card-icon--card { color: #246bce; background: #eaf3ff; }.sdk-home .card-icon--apple { color: #293449; background: #edf0f5; }.sdk-home .card-icon--stc { color: #7455c9; background: #f1edff; }.sdk-home .card-icon--tabby { color: #207b6e; background: #e7f7f3; }.sdk-home .card-icon--tamara { color: #c36f30; background: #fff1e5; }
 .sdk-home .card-meta { color: #8391a5; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; }.sdk-home .card-title { margin-top: 7px; color: var(--sdk-ink); font-size: 17px; }.sdk-home .card-desc { color: var(--sdk-muted); font-size: 13px; line-height: 1.65; }.sdk-home .card-link { margin-top: auto; color: var(--sdk-teal-dark); font-size: 13px; font-weight: 700; }.sdk-home .card-link span { margin-left: 3px; }
 .sdk-home__footer { justify-content: space-between; min-height: 76px; color: #687991; font-size: 12px; border-top: 1px solid var(--sdk-border); }.sdk-home__footer p { margin: 0; }.sdk-home__footer a { color: var(--sdk-teal-dark); font-weight: 700; text-decoration: none; }.sdk-home__footer a:hover { color: var(--sdk-navy); }
