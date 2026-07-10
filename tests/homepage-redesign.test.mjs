@@ -4,6 +4,7 @@ import test from "node:test";
 
 const homepage = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const styles = await readFile(new URL("../shared/payment.css", import.meta.url), "utf8");
+const demoPages = await Promise.all(["card-payment.html", "apple-pay.html", "stc-pay.html", "tabby.html", "tamara.html"].map((page) => readFile(new URL(`../${page}`, import.meta.url), "utf8")));
 
 test("homepage uses the enterprise SDK portal structure", () => {
   assert.match(homepage, /<body class="sdk-home">/);
@@ -47,4 +48,20 @@ test("homepage keeps the navigation focused on payment testing", () => {
 test("homepage payment icons have a larger visual footprint", () => {
   assert.match(styles, /\.sdk-home \.card-icon \{[^}]*width: 52px;[^}]*height: 52px;/s);
   assert.match(styles, /\.sdk-home \.card-icon svg, \.sdk-home \.card-icon img \{[^}]*width: 40px;[^}]*height: 40px;/s);
+});
+
+test("payment demo pages share the enterprise layout contract", () => {
+  for (const page of demoPages) {
+    assert.match(page, /class="page-header"/);
+    assert.match(page, /class="demo-layout"/);
+    assert.match(page, /class="demo-panel"/);
+    assert.match(page, /class="payment-card"/);
+    assert.match(page, /class="code-panel"/);
+  }
+
+  assert.match(styles, /\.page-header \{[^}]*background: var\(--sdk-navy-deep\);/s);
+  assert.match(styles, /\.demo-panel \{[^}]*background: var\(--sdk-canvas\);/s);
+  assert.match(styles, /\.payment-card \{[^}]*border: 1px solid var\(--sdk-border\);/s);
+  assert.match(styles, /\.code-panel \{[^}]*background: var\(--sdk-navy-deep\);/s);
+  assert.match(styles, /@media \(max-width: 900px\)/);
 });
