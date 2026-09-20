@@ -56,18 +56,6 @@ python3 -m http.server 8080
 
 > **注意：** Apple Pay 需要 HTTPS 环境及支持 Apple Pay 的设备与浏览器，在不支持的环境下 SDK 不会渲染支付按钮。
 
-## SDK 环境
-
-首页右上角可以切换运行环境，选择会保存到浏览器并随订单号传入示例页。
-
-| 环境 | SDK 地址 | 可访问域名 |
-|------|---------|-----------|
-| 本地开发 | `http://localhost:9000/jssdk/gccpay.payment.sdk.1.0.0.js` | `localhost`、`www.jssdk.loc` |
-| 沙箱环境 | `https://h5-dev.gccpay.cn/jssdk/gccpay.payment.sdk.1.0.0.js` | 所有域名（默认回退） |
-| SaudiPays 沙箱环境 | `https://cashier-uat.saudipays.cn/jssdk/saudipays.payment.sdk.1.0.0.js` | `localhost`、`www.jssdk.loc` |
-
-本地开发和 SaudiPays 沙箱环境仅在 `localhost` 或 `www.jssdk.loc` 访问时显示。通过其他域名、IP、`file://` 或未受支持的环境参数访问时，页面会强制使用沙箱环境。
-
 ## SDK 参数说明
 
 ```js

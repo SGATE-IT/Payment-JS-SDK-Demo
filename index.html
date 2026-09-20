@@ -17,15 +17,6 @@
           </span>
           <span>Payment JS SDK</span>
         </a>
-        <div class="sdk-home__nav">
-          <select id="environmentSelect" aria-label="选择运行环境">
-            <option value="local">本地开发</option>
-            <option value="sg_sandbox">SGate 沙箱环境</option>
-            <option value="sg_prod">SGate 生产环境</option>
-            <option value="sd_sandbox">SaudiPays 沙箱环境</option>
-            <option value="sd_prod">SaudiPays 生产环境</option>
-          </select>
-        </div>
       </div>
     </header>
 
@@ -104,11 +95,10 @@
     <script>
       const input = document.getElementById("orderIdInput");
       const hint = document.getElementById("orderHint");
-      const environmentSelect = document.getElementById("environmentSelect");
-      const availableEnvironments = getAvailablePaymentEnvironments();
-      [...environmentSelect.options].forEach((option) => { option.hidden = !availableEnvironments.includes(option.value); });
-      environmentSelect.value = PAYMENT_ENV;
-      environmentSelect.addEventListener("change", () => { window.PAYMENT_ENV = setPaymentEnvironment(environmentSelect.value); });
+      const requestedEnvironment = new URLSearchParams(window.location.search).get("_env");
+      const environmentQuery = requestedEnvironment && PAYMENT_ENVIRONMENTS[requestedEnvironment]
+        ? `&_env=${encodeURIComponent(PAYMENT_ENV)}`
+        : "";
       const saved = localStorage.getItem("demo_orderId");
       if (saved) input.value = saved;
 
@@ -126,7 +116,7 @@
           const orderId = input.value.trim();
           if (!orderId) { showError(); return; }
           const page = card.dataset.page;
-          window.location.href = `${page}?orderId=${encodeURIComponent(orderId)}&env=${encodeURIComponent(PAYMENT_ENV)}`;
+          window.location.href = `${page}?orderId=${encodeURIComponent(orderId)}${environmentQuery}`;
         });
       });
     </script>

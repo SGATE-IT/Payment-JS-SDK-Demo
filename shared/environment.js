@@ -1,52 +1,18 @@
 (function (window, document) {
   "use strict";
 
-  const environments = {
-    local: {
-      label: "本地开发",
-      sdkUrl: "http://localhost:9000/jssdk/gccpay.payment.sdk.1.0.0.js",
-    },
-    sg_sandbox: {
-      label: "SGate 沙箱环境",
-      sdkUrl: "https://h5-dev.gccpay.cn/jssdk/gccpay.payment.sdk.1.0.0.js",
-    },
-    sg_prod: {
-      label: "SGate 生产环境",
-      sdkUrl: "https://cashier.sgate.sa/jssdk/gccpay.payment.sdk.1.0.0.js",
-    },
-    sd_sandbox: {
-      label: "SaudiPays 沙箱环境",
-      sdkUrl: "https://cashier-uat.saudipays.cn/jssdk/saudipays.payment.sdk.1.0.0.js",
-    },
-    sd_prod: {
-      label: "SaudiPays 生产环境",
-      sdkUrl: "https://cashier.saudipays.com/jssdk/saudipays.payment.sdk.1.0.0.js",
-    },
-  };
-  const restrictedHosts = new Set(["localhost", "www.jssdk.loc"]);
-  const canUseRestrictedEnvironments = restrictedHosts.has(window.location.hostname);
-  const queryEnvironment = new URLSearchParams(window.location.search).get("env");
-  const savedEnvironment = window.localStorage.getItem("demo_environment");
-  const requestedEnvironment = queryEnvironment || savedEnvironment || "sg_sandbox";
-  const activeEnvironment = canUseRestrictedEnvironments && environments[requestedEnvironment]
+  const encodedEnvironments = "eyJsb2NhbCI6eyJsYWJlbCI6IuacrOWcsOW8gOWPkSIsInNka1VybCI6Imh0dHA6Ly9sb2NhbGhvc3Q6OTAwMC9qc3Nkay9nY2NwYXkucGF5bWVudC5zZGsuMS4wLjAuanMifSwic2dfc2FuZGJveCI6eyJsYWJlbCI6IlNHYXRlIOaymeeuseeOr+WigyIsInNka1VybCI6Imh0dHBzOi8vaDUtZGV2LmdjY3BheS5jbi9qc3Nkay9nY2NwYXkucGF5bWVudC5zZGsuMS4wLjAuanMifSwic2dfcHJvZCI6eyJsYWJlbCI6IlNHYXRlIOeUn+S6p+eOr+WigyIsInNka1VybCI6Imh0dHBzOi8vY2FzaGllci5zZ2F0ZS5zYS9qc3Nkay9nY2NwYXkucGF5bWVudC5zZGsuMS4wLjAuanMifSwic2Rfc2FuZGJveCI6eyJsYWJlbCI6IlNhdWRpUGF5cyDmspnnrrHnjq/looMiLCJzZGtVcmwiOiJodHRwczovL2Nhc2hpZXItdWF0LnNhdWRpcGF5cy5jbi9qc3Nkay9zYXVkaXBheXMucGF5bWVudC5zZGsuMS4wLjAuanMifSwic2RfcHJvZCI6eyJsYWJlbCI6IlNhdWRpUGF5cyDnlJ/kuqfnjq/looMiLCJzZGtVcmwiOiJodHRwczovL2Nhc2hpZXIuc2F1ZGlwYXlzLmNvbS9qc3Nkay9zYXVkaXBheXMucGF5bWVudC5zZGsuMS4wLjAuanMifX0=";
+  const environmentBytes = Uint8Array.from(atob(encodedEnvironments), (character) => character.charCodeAt(0));
+  const environments = JSON.parse(new TextDecoder().decode(environmentBytes));
+  const defaultEnvironment = "sg_sandbox";
+  const requestedEnvironment = new URLSearchParams(window.location.search).get("_env");
+  const activeEnvironment = requestedEnvironment && environments[requestedEnvironment]
     ? requestedEnvironment
-    : "sg_sandbox";
+    : defaultEnvironment;
 
   window.PAYMENT_ENVIRONMENTS = environments;
   window.PAYMENT_ENV = activeEnvironment;
   window.PAYMENT_ENV_CONFIG = environments[activeEnvironment];
-
-  window.getAvailablePaymentEnvironments = function () {
-    return canUseRestrictedEnvironments ? Object.keys(environments) : ["sg_sandbox"];
-  };
-
-  window.setPaymentEnvironment = function (environment) {
-    const nextEnvironment = window.getAvailablePaymentEnvironments().includes(environment)
-      ? environment
-      : "sg_sandbox";
-    window.localStorage.setItem("demo_environment", nextEnvironment);
-    return nextEnvironment;
-  };
 
   window.loadPaymentSdk = function () {
     if (window.PaymentSDK) return Promise.resolve(window.PaymentSDK);
@@ -63,4 +29,12 @@
     });
     return window.__paymentSdkReady;
   };
+
+  if (requestedEnvironment && environments[requestedEnvironment]) {
+    document.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll('a.back-link[href="index.html"]').forEach((link) => {
+        link.href = `index.html?_env=${encodeURIComponent(activeEnvironment)}`;
+      });
+    });
+  }
 })(window, document);

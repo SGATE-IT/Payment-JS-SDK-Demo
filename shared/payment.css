@@ -251,8 +251,6 @@ button#submit:active {
 }
 
 .sdk-home__brand,
-.sdk-home__nav,
-.sdk-home__nav a,
 .sdk-home__environment,
 .sdk-home__benefits li,
 .sdk-home__card-footer,
@@ -263,11 +261,6 @@ button#submit:active {
 .sdk-home__brand { gap: 10px; color: #fff; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; }
 .sdk-home__brand-mark { display: grid; place-items: center; width: 32px; height: 32px; color: #6ee7df; border: 1px solid rgba(110, 231, 223, 0.42); border-radius: 9px; background: rgba(255, 255, 255, 0.07); }
 .sdk-home__brand-mark svg { width: 20px; height: 20px; }
-.sdk-home__nav { gap: 22px; font-size: 14px; }
-.sdk-home__nav select { min-width: 146px; padding: 8px 36px 8px 11px; border: 1px solid rgba(141, 228, 221, 0.34); border-radius: 8px; appearance: none; background-color: rgba(255, 255, 255, 0.08); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14' fill='none'%3E%3Cpath d='m3 5 4 4 4-4' stroke='%238de4dd' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-position: right 12px center; background-repeat: no-repeat; background-size: 14px; color: #f4fbff; font: inherit; cursor: pointer; }
-.sdk-home__nav select option { background: var(--sdk-navy-deep); color: #f4fbff; }
-.sdk-home__nav a { color: #dce7f5; text-decoration: none; transition: color 180ms ease; }
-.sdk-home__nav a:hover { color: #fff; }
 .sdk-home__environment { gap: 7px; color: #a9c5c8; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
 .sdk-home__environment > span { width: 7px; height: 7px; border-radius: 50%; background: #46d6a8; box-shadow: 0 0 0 4px rgba(70, 214, 168, 0.13); }
 
@@ -317,7 +310,7 @@ button#submit:active {
 .sdk-home a:focus-visible, .sdk-home input:focus-visible { outline: 3px solid rgba(22, 167, 161, 0.42); outline-offset: 3px; }
 
 @media (max-width: 900px) { .sdk-home__hero-inner { grid-template-columns: 1fr; gap: 44px; padding: 58px 0; }.sdk-home__order-card { max-width: 600px; }.sdk-home .index-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .sdk-home__header-inner, .sdk-home__hero-inner, .sdk-home__methods, .sdk-home__footer { width: min(100% - 32px, 1180px); }.sdk-home__header-inner { min-height: 64px; }.sdk-home__nav select { min-width: 132px; }.sdk-home__hero-inner { padding: 48px 0; }.sdk-home__intro h1 { font-size: 38px; }.sdk-home__benefits { grid-template-columns: 1fr; }.sdk-home__benefits li { min-height: 34px; }.sdk-home__order-card { padding: 23px; }.sdk-home__card-footer { align-items: flex-start; flex-direction: column; }.sdk-home__section-heading { align-items: flex-start; flex-direction: column; gap: 15px; }.sdk-home .index-grid { grid-template-columns: 1fr; }.sdk-home .demo-card { min-height: 220px; }.sdk-home__methods { padding: 55px 0 60px; }.sdk-home__footer { align-items: flex-start; flex-direction: column; justify-content: center; gap: 8px; } }
+@media (max-width: 640px) { .sdk-home__header-inner, .sdk-home__hero-inner, .sdk-home__methods, .sdk-home__footer { width: min(100% - 32px, 1180px); }.sdk-home__header-inner { min-height: 64px; }.sdk-home__hero-inner { padding: 48px 0; }.sdk-home__intro h1 { font-size: 38px; }.sdk-home__benefits { grid-template-columns: 1fr; }.sdk-home__benefits li { min-height: 34px; }.sdk-home__order-card { padding: 23px; }.sdk-home__card-footer { align-items: flex-start; flex-direction: column; }.sdk-home__section-heading { align-items: flex-start; flex-direction: column; gap: 15px; }.sdk-home .index-grid { grid-template-columns: 1fr; }.sdk-home .demo-card { min-height: 220px; }.sdk-home__methods { padding: 55px 0 60px; }.sdk-home__footer { align-items: flex-start; flex-direction: column; justify-content: center; gap: 8px; } }
 
 @media (prefers-reduced-motion: reduce) { .sdk-home *, .sdk-home *::before, .sdk-home *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; } }
 
