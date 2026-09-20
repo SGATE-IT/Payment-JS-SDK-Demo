@@ -7,6 +7,7 @@ const homepage = await readFile(new URL("../index.html", import.meta.url), "utf8
 const styles = await readFile(new URL("../shared/payment.css", import.meta.url), "utf8");
 const demoPages = await Promise.all(["card-payment.html", "apple-pay.html", "stc-pay.html", "tabby.html", "tamara.html"].map((page) => readFile(new URL(`../${page}`, import.meta.url), "utf8")));
 const environmentScript = await readFile(new URL("../shared/environment.js", import.meta.url), "utf8").catch(() => "");
+const demoUiScript = await readFile(new URL("../shared/demo-ui.js", import.meta.url), "utf8").catch(() => "");
 
 const runEnvironmentScript = (search) => {
   const window = { location: { search } };
@@ -19,13 +20,16 @@ const runEnvironmentScript = (search) => {
   return window;
 };
 
-test("homepage uses the enterprise SDK portal structure", () => {
+test("homepage uses a compact SDK demo console structure", () => {
   assert.match(homepage, /<body class="sdk-home">/);
   assert.match(homepage, /class="sdk-home__header"/);
-  assert.match(homepage, /class="sdk-home__hero"/);
-  assert.match(homepage, /class="sdk-home__order-card"/);
+  assert.match(homepage, />Payment JS SDK<\/span>/);
+  assert.doesNotMatch(homepage, /sdk-home__console-badge|Demo Console/);
+  assert.match(homepage, /class="sdk-home__launcher"/);
   assert.match(homepage, /class="sdk-home__methods"/);
+  assert.match(homepage, /class="sdk-home__flow"/);
   assert.match(homepage, /<label for="orderIdInput">平台订单号<\/label>/);
+  assert.doesNotMatch(homepage, /sdk-home__hero|sdk-home__benefits|快速接入，/);
 });
 
 test("homepage payment cards retain all routes without emoji icons", () => {
@@ -38,6 +42,8 @@ test("homepage payment cards retain all routes without emoji icons", () => {
 });
 
 test("homepage uses the provided payment brand assets while keeping the bank card inline icon", () => {
+  assert.match(homepage, /src="shared\/icons\/sgate\.png"[^>]*width="30"[^>]*height="30"/);
+  assert.match(homepage, />Payment JS SDK<\/span>/);
   for (const asset of ["applepay", "stcpay", "tabby", "tamara"]) {
     assert.match(homepage, new RegExp(`src="shared/icons/${asset}\\.svg"`));
   }
@@ -58,25 +64,41 @@ test("homepage keeps the navigation focused on payment testing", () => {
   assert.doesNotMatch(homepage, /href="README\.md"/);
 });
 
-test("homepage payment icons have a larger visual footprint", () => {
+test("homepage payment cards use the compact launcher layout", () => {
+  assert.match(styles, /--sdk-primary: #f26522;/);
+  assert.match(styles, /\.sdk-home \.index-grid \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/s);
+  assert.match(styles, /\.sdk-home \.demo-card \{[^}]*min-height: 112px;/s);
   assert.match(styles, /\.sdk-home \.card-icon \{[^}]*width: 52px;[^}]*height: 52px;/s);
-  assert.match(styles, /\.sdk-home \.card-icon svg, \.sdk-home \.card-icon img \{[^}]*width: 40px;[^}]*height: 40px;/s);
+  assert.match(styles, /\.sdk-home \.card-icon svg,[\s\S]*?\.sdk-home \.card-icon img \{[^}]*width: 38px;[^}]*height: 38px;/s);
 });
 
-test("payment demo pages share the enterprise layout contract", () => {
+test("payment demo pages share the developer workspace contract", () => {
   for (const page of demoPages) {
+    assert.match(page, /<a class="back-link" href="index\.html">返回首页<\/a>/);
+    assert.doesNotMatch(page, />←/);
     assert.match(page, /class="page-header"/);
+    assert.match(page, /class="runtime-status" id="environmentLabel">环境/);
     assert.match(page, /class="demo-layout"/);
     assert.match(page, /class="demo-panel"/);
+    assert.match(page, /class="demo-context"/);
+    assert.match(page, /data-order-id/);
     assert.match(page, /class="payment-card"/);
     assert.match(page, /class="code-panel"/);
+    assert.match(page, /data-copy-code/);
+    assert.match(page, /src="shared\/demo-ui\.js"/);
+    assert.match(page, /environmentLabel.*PAYMENT_ENV_CONFIG\.label|PAYMENT_ENV_CONFIG\.label.*environmentLabel/s);
   }
 
-  assert.match(styles, /\.page-header \{[^}]*background: var\(--sdk-navy-deep\);/s);
+  assert.match(styles, /\.page-header \{[^}]*background: rgba\(255, 255, 255, 0\.97\);/s);
   assert.match(styles, /\.demo-panel \{[^}]*background: var\(--sdk-canvas\);/s);
   assert.match(styles, /\.payment-card \{[^}]*border: 1px solid var\(--sdk-border\);/s);
-  assert.match(styles, /\.code-panel \{[^}]*background: var\(--sdk-navy-deep\);/s);
-  assert.match(styles, /@media \(max-width: 900px\)/);
+  assert.match(styles, /\.code-panel \{[^}]*background: var\(--sdk-code\);/s);
+  assert.match(styles, /\.code-tab\.active \{[^}]*border-bottom-color: var\(--sdk-primary\);/s);
+  assert.match(styles, /@media \(max-width: 960px\)/);
+
+  assert.match(demoUiScript, /navigator\.clipboard/);
+  assert.match(demoUiScript, /data-order-id/);
+  assert.match(demoUiScript, /aria-selected/);
 });
 
 test("environment selection decodes its config and uses the _env query parameter with a sandbox fallback", () => {

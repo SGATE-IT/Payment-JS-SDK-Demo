@@ -3,9 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0b1f3a" />
+    <meta name="theme-color" content="#f26522" />
     <title>Payment JS SDK | 支付集成示例</title>
-    <link rel="stylesheet" href="shared/payment.css" />
+    <link rel="stylesheet" href="shared/payment.css?v=20260920-3" />
     <script src="shared/environment.js"></script>
   </head>
   <body class="sdk-home">
@@ -13,84 +13,75 @@
       <div class="sdk-home__header-inner">
         <a class="sdk-home__brand" href="index.html" aria-label="Payment JS SDK 首页">
           <span class="sdk-home__brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M5 7.5A2.5 2.5 0 0 1 7.5 5h9A2.5 2.5 0 0 1 19 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 16.5v-9Z" stroke="currentColor" stroke-width="1.8"/><path d="M8 12h8M12 8v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <img src="shared/icons/sgate.png" alt="" width="30" height="30" />
           </span>
           <span>Payment JS SDK</span>
         </a>
       </div>
     </header>
 
-    <main>
-      <section class="sdk-home__hero" aria-labelledby="sdk-home-title">
-        <div class="sdk-home__hero-inner">
-          <div class="sdk-home__intro">
-            <p class="sdk-home__eyebrow">PAYMENT INTEGRATION PLATFORM</p>
-            <h1 id="sdk-home-title">快速接入，<br />构建可靠的支付体验。</h1>
-            <p class="sdk-home__lead">在沙箱环境中验证 Payment JavaScript SDK，选择支付方式，快速体验从订单号到支付提交的完整集成流程。</p>
-            <ul class="sdk-home__benefits" aria-label="平台能力">
-              <li>
-                <span class="sdk-home__benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 5.5 6v5c0 4.1 2.7 7.9 6.5 10 3.8-2.1 6.5-5.9 6.5-10V6L12 3Z" stroke="currentColor" stroke-width="1.8"/><path d="m9.2 12 1.8 1.8 3.8-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                <span><strong>安全支付</strong><small>完整的支付与 3DS 验证能力</small></span>
-              </li>
-              <li>
-                <span class="sdk-home__benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M13 3 5 14h6l-1 7 9-12h-6l0-6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
-                <span><strong>快速接入</strong><small>iframe 组件降低集成复杂度</small></span>
-              </li>
-              <li>
-                <span class="sdk-home__benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                <span><strong>沙箱验证</strong><small>上线前完整演练支付链路</small></span>
-              </li>
-            </ul>
-          </div>
+    <main class="sdk-home__main">
+      <section class="sdk-home__intro" aria-labelledby="sdk-home-title">
+        <p class="sdk-home__eyebrow">SDK PLAYGROUND</p>
+        <h1 id="sdk-home-title">Payment JS SDK 示例</h1>
+        <p>输入订单号并选择支付方式，查看实际支付交互和对应的集成代码。</p>
+      </section>
 
-          <section class="sdk-home__order-card" aria-labelledby="order-card-title">
-            <div class="sdk-home__card-topline"><span class="sdk-home__step">01</span><span>开始测试</span></div>
-            <h2 id="order-card-title">输入订单号</h2>
-            <p>订单号由商户服务端调用创建订单接口后返回，用于初始化对应支付方式。</p>
-            <div class="order-input-wrap">
-              <label for="orderIdInput">平台订单号</label>
-              <div class="sdk-home__input-shell">
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5.5" width="17" height="13" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 10h17" stroke="currentColor" stroke-width="1.7"/></svg>
-                <input type="text" id="orderIdInput" placeholder="请输入 orderId" autocomplete="off" spellcheck="false" />
-              </div>
+      <section class="sdk-home__launcher" aria-labelledby="order-card-title">
+        <div class="sdk-home__section-label"><span>01</span><strong id="order-card-title">准备测试</strong></div>
+        <div class="sdk-home__launcher-grid">
+          <div class="order-input-wrap">
+            <label for="orderIdInput">平台订单号</label>
+            <div class="sdk-home__input-shell">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5.5" width="17" height="13" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 10h17" stroke="currentColor" stroke-width="1.7"/></svg>
+              <input type="text" id="orderIdInput" placeholder="请输入 orderId" autocomplete="off" spellcheck="false" />
             </div>
             <div class="order-hint" id="orderHint">订单号将作为 URL 参数传入所选示例页面</div>
-            <div class="sdk-home__card-footer"><span class="sdk-home__environment"><span aria-hidden="true"></span> 沙箱 / 测试环境</span><span>选择下方支付方式继续</span></div>
-          </section>
+          </div>
+          <ol class="sdk-home__flow" aria-label="使用步骤">
+            <li><span>1</span>输入订单号</li>
+            <li><span>2</span>选择支付方式</li>
+            <li><span>3</span>运行并查看代码</li>
+          </ol>
         </div>
       </section>
 
       <section class="sdk-home__methods" aria-labelledby="payment-methods-title">
         <div class="sdk-home__section-heading">
-          <div><p class="sdk-home__eyebrow">PAYMENT METHODS</p><h2 id="payment-methods-title">选择支付方式</h2></div>
-          <p>输入订单号后，选择一种支付方式进入对应的 SDK 集成示例。</p>
+          <div class="sdk-home__section-label"><span>02</span><strong id="payment-methods-title">选择支付方式</strong></div>
+          <p>点击任一支付方式打开交互预览和接入代码。</p>
         </div>
         <div class="index-grid">
           <a class="demo-card" href="card-payment.html" data-page="card-payment.html">
             <span class="card-icon card-icon--card" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M7 15h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-            <span class="card-meta">CARDPAY</span><span class="card-title">银行卡支付</span><span class="card-desc">支持信用卡与借记卡，3DS 验证以内嵌 iframe 方式完成。</span><span class="card-link">打开示例 <span aria-hidden="true">→</span></span>
+            <span class="card-content"><span class="card-heading"><strong class="card-title">银行卡支付</strong><code class="card-meta">cardpay</code></span><span class="card-desc">银行卡输入组件与内嵌 3DS 验证</span></span>
+            <span class="card-arrow" aria-hidden="true">→</span>
           </a>
           <a class="demo-card" href="apple-pay.html" data-page="apple-pay.html">
             <span class="card-icon card-icon--apple" aria-hidden="true"><img src="shared/icons/applepay.svg" alt="" /></span>
-            <span class="card-meta">APPLEPAY</span><span class="card-title">Apple Pay</span><span class="card-desc">由 SDK 渲染 Apple Pay 按钮，支持设备上一键完成支付。</span><span class="card-link">打开示例 <span aria-hidden="true">→</span></span>
+            <span class="card-content"><span class="card-heading"><strong class="card-title">Apple Pay</strong><code class="card-meta">applepay</code></span><span class="card-desc">由 SDK 渲染设备支付按钮</span></span>
+            <span class="card-arrow" aria-hidden="true">→</span>
           </a>
           <a class="demo-card" href="stc-pay.html" data-page="stc-pay.html">
             <span class="card-icon card-icon--stc" aria-hidden="true"><img src="shared/icons/stcpay.svg" alt="" /></span>
-            <span class="card-meta">STCPAY</span><span class="card-title">STC Pay</span><span class="card-desc">沙特电信钱包支付，通过手机号码完成安全扣款。</span><span class="card-link">打开示例 <span aria-hidden="true">→</span></span>
+            <span class="card-content"><span class="card-heading"><strong class="card-title">STC Pay</strong><code class="card-meta">stcpay</code></span><span class="card-desc">手机号码钱包支付组件</span></span>
+            <span class="card-arrow" aria-hidden="true">→</span>
           </a>
           <a class="demo-card" href="tabby.html" data-page="tabby.html">
             <span class="card-icon card-icon--tabby" aria-hidden="true"><img src="shared/icons/tabby.svg" alt="" /></span>
-            <span class="card-meta">TABBY</span><span class="card-title">Tabby 分期</span><span class="card-desc">先买后付分期支付，通过 Tabby 完成授权流程。</span><span class="card-link">打开示例 <span aria-hidden="true">→</span></span>
+            <span class="card-content"><span class="card-heading"><strong class="card-title">Tabby 分期</strong><code class="card-meta">tabby</code></span><span class="card-desc">先买后付授权与跳转流程</span></span>
+            <span class="card-arrow" aria-hidden="true">→</span>
           </a>
           <a class="demo-card" href="tamara.html" data-page="tamara.html">
             <span class="card-icon card-icon--tamara" aria-hidden="true"><img src="shared/icons/tamara.svg" alt="" /></span>
-            <span class="card-meta">TAMARA</span><span class="card-title">Tamara 分期</span><span class="card-desc">使用 Tamara 完成先买后付的支付授权和跳转流程。</span><span class="card-link">打开示例 <span aria-hidden="true">→</span></span>
+            <span class="card-content"><span class="card-heading"><strong class="card-title">Tamara 分期</strong><code class="card-meta">tamara</code></span><span class="card-desc">先买后付授权与跳转流程</span></span>
+            <span class="card-arrow" aria-hidden="true">→</span>
           </a>
         </div>
       </section>
     </main>
 
-    <footer class="sdk-home__footer"><p>Payment JS SDK 集成示例 <span aria-hidden="true">·</span> 仅用于沙箱测试</p></footer>
+    <footer class="sdk-home__footer"><p>Payment JS SDK</p><span>仅用于集成测试</span></footer>
 
     <script>
       const input = document.getElementById("orderIdInput");
@@ -111,8 +102,8 @@
       };
 
       document.querySelectorAll(".demo-card").forEach((card) => {
-        card.addEventListener("click", (e) => {
-          e.preventDefault();
+        card.addEventListener("click", (event) => {
+          event.preventDefault();
           const orderId = input.value.trim();
           if (!orderId) { showError(); return; }
           const page = card.dataset.page;
