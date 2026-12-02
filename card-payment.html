@@ -38,7 +38,7 @@
 
             <div id="container">
               <div class="field">
-                <label>邮箱（可选）</label>
+                <label>邮箱</label>
                 <div class="input-wrap" id="payerEmail" data-sdk-field="payerEmail"></div>
               </div>
               <div class="field">
@@ -86,7 +86,7 @@
           </li>
           <li>
             <strong>引入并初始化 SDK</strong>
-            <p>先放置 HTML 节点，加载 SDK，再运行 JavaScript。初始化时的 <code>paymentType</code> 使用 <code>cardpay</code>。保留卡号、持卡人姓名、有效期和 CVV 的容器。若无需付款人邮箱，省略 <code>payerEmail</code> 及对应容器。</p>
+            <p>先放置 HTML 节点，加载 SDK，再运行 JavaScript。初始化时的 <code>paymentType</code> 使用 <code>cardpay</code>。将邮箱、卡号、持卡人姓名、有效期和 CVV 的容器传给 SDK。</p>
             <code class="integration-sdk" data-sdk-script></code>
           </li>
           <li>

@@ -28,7 +28,7 @@ python3 -m http.server 8080 --bind 127.0.0.1
 
 - 用 `new PaymentSDK(orderId, paymentType, "online_payin", iframe3DSFlag, contentLanguage)` 创建实例。第四个参数默认 `true`，用于银行卡 3DS 和 STC Pay 收银台的内嵌设置，部分 3DS 路由会整页打开。第五个参数支持 `en-US` 和 `ar-SA`，默认 `en-US`。
 - 在调用 `init(options)` 前注册 `paymentSuccess` 和 `paymentError`。处理抛出的异常以及初始化未返回结果的情况。初始化成功后，由商户按钮调用 `submit()`。Apple Pay 通过 SDK 渲染的按钮触发。
-- 银行卡的邮箱字段可选。银行卡和 STC Pay 开启内嵌验证时，提供独立的外层 `container`。Tabby 和 Tamara 需要邮箱和手机号，提交后在当前页面打开分期渠道。STC Pay、Tabby 和 Tamara 输入以 `5` 开头的 9 位沙特本地手机号。
+- 银行卡和 STC Pay 开启内嵌验证时，提供独立的外层 `container`。Tabby 和 Tamara 需要邮箱和手机号，提交后在当前页面打开分期渠道。STC Pay、Tabby 和 Tamara 输入以 `5` 开头的 9 位沙特本地手机号。
 - `paymentSuccess` 用于更新当前页面。跳转流程通过下单时的 `frontRedirectUrl` 回到商户结果页。商户应通过 [交易结果查询] 或验签后的 [异步通知] 确认最终状态。结果未确认时先查单，再决定是否继续支付。
 - `paymentError` 的回执可能多次触发，且文案可能位于 `message` 或 `error`。示例优先展示已有文案，并对重复提示去重。
 
