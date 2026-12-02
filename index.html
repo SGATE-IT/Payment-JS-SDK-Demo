@@ -5,8 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f26522" />
     <title>Payment JS SDK | 支付集成示例</title>
-    <link rel="stylesheet" href="shared/payment.css?v=20260920-3" />
-    <script src="shared/environment.js"></script>
+    <link rel="stylesheet" href="shared/payment.css?v=20261202" />
   </head>
   <body class="sdk-home">
     <header class="sdk-home__header">
@@ -54,7 +53,7 @@
         <div class="index-grid">
           <a class="demo-card" href="card-payment.html" data-page="card-payment.html">
             <span class="card-icon card-icon--card" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M7 15h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-            <span class="card-content"><span class="card-heading"><strong class="card-title">银行卡支付</strong><code class="card-meta">cardpay</code></span><span class="card-desc">银行卡输入组件与内嵌 3DS 验证</span></span>
+            <span class="card-content"><span class="card-heading"><strong class="card-title">银行卡支付</strong><code class="card-meta">cardpay</code></span><span class="card-desc">银行卡输入组件与 3DS 验证</span></span>
             <span class="card-arrow" aria-hidden="true">→</span>
           </a>
           <a class="demo-card" href="apple-pay.html" data-page="apple-pay.html">
@@ -83,19 +82,32 @@
 
     <footer class="sdk-home__footer"><p>Payment JS SDK</p><span>仅用于集成测试</span></footer>
 
-    <script>
+    <script type="module">
+      import { getPaymentEnvironment } from "./shared/environment.js";
+
       const input = document.getElementById("orderIdInput");
       const hint = document.getElementById("orderHint");
-      const requestedEnvironment = new URLSearchParams(window.location.search).get("_env");
-      const environmentQuery = requestedEnvironment && PAYMENT_ENVIRONMENTS[requestedEnvironment]
-        ? `&_env=${encodeURIComponent(PAYMENT_ENV)}`
-        : "";
-      const saved = localStorage.getItem("demo_orderId");
-      if (saved) input.value = saved;
+      const defaultHint = hint.textContent;
+      const { override } = getPaymentEnvironment(window.location.search);
+      const environmentQuery = override ? `&_env=${encodeURIComponent(override)}` : "";
+      try {
+        input.value = localStorage.getItem("demo_orderId") || "";
+      } catch {
+        // 浏览器禁止存储时仍允许商户手动输入。
+      }
 
-      input.addEventListener("input", () => { localStorage.setItem("demo_orderId", input.value.trim()); resetHint(); });
+      input.addEventListener("input", () => {
+        try {
+          localStorage.setItem("demo_orderId", input.value.trim());
+        } catch {
+          // 订单号仍可通过 URL 传给示例。
+        }
+        input.classList.remove("input-error");
+        input.parentElement.classList.remove("input-error");
+        hint.className = "order-hint";
+        hint.textContent = defaultHint;
+      });
 
-      const resetHint = () => { input.classList.remove("input-error"); input.parentElement.classList.remove("input-error"); hint.className = "order-hint"; hint.textContent = "订单号将作为 URL 参数传入所选示例页面"; };
       const showError = () => {
         input.classList.add("input-error"); input.parentElement.classList.add("input-error"); hint.className = "order-hint error-hint"; hint.textContent = "请先填写 orderId，再选择支付方式"; input.focus();
         input.addEventListener("animationend", () => { input.classList.remove("input-error"); input.parentElement.classList.remove("input-error"); }, { once: true });

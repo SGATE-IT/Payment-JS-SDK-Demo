@@ -5,11 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f26522" />
     <title>Apple Pay — SDK 示例</title>
-    <link rel="stylesheet" href="shared/payment.css?v=20260920-3" />
-    <script src="shared/environment.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+    <link rel="stylesheet" href="shared/payment.css?v=20261202-6" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" />
   </head>
-  <body>
+  <body data-payment-type="applepay">
     <header class="page-header">
       <a class="back-link" href="index.html">返回首页</a>
       <h1>Apple Pay 示例</h1>
@@ -17,26 +16,33 @@
     </header>
 
     <div class="demo-layout">
-
-      <!-- 左侧：交互区 -->
       <div class="demo-panel">
         <div class="demo-panel__inner">
-          <div class="demo-context">
-            <div class="demo-context__title"><span>Live preview</span><strong>Apple Pay</strong></div>
-            <div class="demo-context__order"><span>Order ID</span><code data-order-id>—</code></div>
-          </div>
+          <dl class="demo-context" aria-label="交易信息">
+            <div class="demo-context__order">
+              <dt>订单号</dt>
+              <dd><code data-order-id>—</code></dd>
+            </div>
+            <div>
+              <dt>交易币种</dt>
+              <dd><code data-order-currency>—</code></dd>
+            </div>
+            <div>
+              <dt>交易金额</dt>
+              <dd><code data-order-amount>—</code></dd>
+            </div>
+          </dl>
           <div class="payment-card">
-          <h2>Apple Pay</h2>
-          <p class="payment-note">
-            Apple Pay 按钮由 SDK 渲染，仅在支持 Apple Pay 的设备和浏览器上显示。
-          </p>
-          <div class="wallet-button-host" id="applepayContainer"></div>
-          <div class="error-banner" id="errorBanner"></div>
+            <h2>Apple Pay</h2>
+            <div id="container">
+              <div class="wallet-button-host" id="applepayContainer" data-sdk-field="applepay"></div>
+              <button class="wallet-button-preview" type="button" disabled aria-describedby="paymentStatus">Apple Pay</button>
+            </div>
+            <div class="payment-status" id="paymentStatus" role="status" aria-live="polite"></div>
           </div>
         </div>
       </div>
 
-      <!-- 右侧：代码区 -->
       <div class="code-panel">
         <div class="code-tabs">
           <div class="code-tab-list" role="tablist" aria-label="集成代码">
@@ -50,93 +56,38 @@
           <pre id="pane-js" hidden><code id="code-js" class="language-javascript"></code></pre>
         </div>
       </div>
+
+      <section class="integration-panel" aria-labelledby="integration-heading">
+        <h2 id="integration-heading">接入文档</h2>
+        <ol class="integration-steps">
+          <li>
+            <strong>服务端下单</strong>
+            <p>调用 <code>/pay/merchant/createOrder</code>，传入 <code>cashierIsSdk: "1"</code> 和 <code>frontRedirectUrl</code>。确认订单支持 Apple Pay，将返回的 <code>data.orderId</code> 交给支付页。</p>
+          </li>
+          <li>
+            <strong>引入并初始化 SDK</strong>
+            <p>先放置 HTML 节点，加载 SDK，再运行 JavaScript。初始化时的 <code>paymentType</code> 使用 <code>applepay</code>。通过 HTTPS 打开支付页，使用兼容设备和浏览器。请平台配置实际收银台域名，然后将 <code>applepayContainer</code> 传给 SDK。</p>
+            <code class="integration-sdk" data-sdk-script></code>
+          </li>
+          <li>
+            <strong>发起支付</strong>
+            <p>能力检查通过并且 <code>init()</code> 成功后，SDK 渲染可支付按钮。用户点击按钮打开系统支付面板，由 SDK 发起支付会话。</p>
+          </li>
+          <li>
+            <strong>确认支付结果</strong>
+            <p>在 <code>init()</code> 前注册 <code>paymentSuccess</code> 和 <code>paymentError</code>。成功回执用于更新页面，最终结果由服务端查单或验签后确认。</p>
+          </li>
+        </ol>
+        <details class="integration-help">
+          <summary>按钮不可用或支付面板打不开时怎么办？</summary>
+          <p>先检查支付页使用 HTTPS，再在兼容设备上用 Safari 打开。币种和金额随 <code>init()</code> 返回，能力检查未通过时会显示占位符。</p>
+          <p>支付面板打开后若商户验证失败，核对平台已配置的收银台域名是否与支付页实际域名一致，并确认 SDK 和支付接口可访问。</p>
+        </details>
+        <p class="integration-footer"><a href="https://docs.sgate.sa/zh/v2/payinApi/payment/cashierSDK.html" target="_blank" rel="noopener noreferrer">商户接入文档</a></p>
+      </section>
     </div>
 
-    <!-- Payment JS SDK（沙箱环境） -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-
-    <script>
-      /* ── 源码展示 ─────────────────────────────────────────── */
-      const HTML_SOURCE = `<div id="applepayContainer"></div>`;
-
-      const JS_SOURCE = `const initializePayment = async (orderId) => {
-  try {
-    await loadPaymentSdk();
-    const paymentInstance = new PaymentSDK(
-      orderId,
-      'applepay',     // 支付方式
-      'online_payin'  // 交易码（固定值）
-    );
-
-    paymentInstance.on('paymentSuccess', (data) => {
-      console.log('paymentSuccess', data);
-    });
-
-    paymentInstance.on('paymentError', (data) => {
-      console.error('paymentError', data);
-    });
-
-    await paymentInstance.init({
-      applepay: {
-        container: document.getElementById('applepayContainer'),
-      },
-    });
-  } catch (error) {
-    console.error('SDK 初始化失败', error);
-  }
-};
-
-const urlParams = new URLSearchParams(window.location.search);
-const orderId = urlParams.get('orderId');
-initializePayment(orderId);`;
-
-      document.getElementById('code-html').textContent = HTML_SOURCE;
-      document.getElementById('code-js').textContent = JS_SOURCE;
-      hljs.highlightAll();
-
-      /* ── 支付初始化 ───────────────────────────────────────── */
-      const initializePayment = async (orderId) => {
-        try {
-          await loadPaymentSdk();
-          const paymentInstance = new PaymentSDK(
-            orderId,
-            'applepay',
-            'online_payin'
-          );
-
-          paymentInstance.on('paymentSuccess', (data) => {
-            console.log('paymentSuccess', data);
-          });
-
-          paymentInstance.on('paymentError', (data) => {
-            console.error('paymentError', data);
-            showError(data.message || '支付失败，请重试。');
-          });
-
-          await paymentInstance.init({
-            applepay: {
-              container: document.getElementById('applepayContainer'),
-            },
-          });
-        } catch (error) {
-          console.error('SDK 初始化失败', error);
-          document.querySelector('.payment-card').innerHTML =
-            `<div class="init-error">SDK 初始化失败：${error.message}</div>`;
-        }
-      };
-
-      const showError = (message) => {
-        const banner = document.getElementById('errorBanner');
-        banner.textContent = message;
-        banner.classList.add('visible');
-        setTimeout(() => banner.classList.remove('visible'), 5000);
-      };
-
-      const urlParams = new URLSearchParams(window.location.search);
-      document.getElementById('environmentLabel').textContent = PAYMENT_ENV_CONFIG.label;
-      const orderId = urlParams.get('orderId');
-      initializePayment(orderId);
-    </script>
-    <script src="shared/demo-ui.js"></script>
+    <script async data-code-highlight src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script type="module" src="shared/demo-ui.js"></script>
   </body>
 </html>

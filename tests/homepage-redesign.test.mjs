@@ -2,23 +2,15 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import vm from "node:vm";
+import { getPaymentEnvironment } from "../shared/environment.js";
+import { createPaymentSnippets, initializePayment } from "../shared/payment-example.js";
 
 const homepage = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const styles = await readFile(new URL("../shared/payment.css", import.meta.url), "utf8");
 const demoPages = await Promise.all(["card-payment.html", "apple-pay.html", "stc-pay.html", "tabby.html", "tamara.html"].map((page) => readFile(new URL(`../${page}`, import.meta.url), "utf8")));
-const environmentScript = await readFile(new URL("../shared/environment.js", import.meta.url), "utf8").catch(() => "");
-const demoUiScript = await readFile(new URL("../shared/demo-ui.js", import.meta.url), "utf8").catch(() => "");
-
-const runEnvironmentScript = (search) => {
-  const window = { location: { search } };
-  const document = {
-    addEventListener() {},
-    head: { appendChild() {} },
-    querySelectorAll() { return []; },
-  };
-  vm.runInNewContext(environmentScript, { atob, document, Error, Promise, TextDecoder, Uint8Array, URLSearchParams, window });
-  return window;
-};
+const demoUiScript = await readFile(new URL("../shared/demo-ui.js", import.meta.url), "utf8");
+const paymentTypes = ["cardpay", "applepay", "stcpay", "tabby", "tamara"];
+const paymentEnvironment = getPaymentEnvironment("");
 
 test("homepage uses a compact SDK demo console structure", () => {
   assert.match(homepage, /<body class="sdk-home">/);
@@ -62,6 +54,8 @@ test("homepage keeps the navigation focused on payment testing", () => {
   assert.doesNotMatch(homepage, /集成文档/);
   assert.doesNotMatch(homepage, /查看接入说明/);
   assert.doesNotMatch(homepage, /href="README\.md"/);
+  assert.match(homepage, /订单号将作为 URL 参数传入所选示例页面/);
+  assert.doesNotMatch(homepage, /使用 SGate 沙箱订单|查看测试卡|test-info-link/);
 });
 
 test("homepage payment cards use the compact launcher layout", () => {
@@ -73,7 +67,7 @@ test("homepage payment cards use the compact launcher layout", () => {
 });
 
 test("payment demo pages share the developer workspace contract", () => {
-  for (const page of demoPages) {
+  for (const [index, page] of demoPages.entries()) {
     assert.match(page, /<a class="back-link" href="index\.html">返回首页<\/a>/);
     assert.doesNotMatch(page, />←/);
     assert.match(page, /class="page-header"/);
@@ -82,16 +76,26 @@ test("payment demo pages share the developer workspace contract", () => {
     assert.match(page, /class="demo-panel"/);
     assert.match(page, /class="demo-context"/);
     assert.match(page, /data-order-id/);
+    assert.match(page, /交易币种<\/dt>\s*<dd><code data-order-currency>—<\/code>/);
+    assert.match(page, /交易金额<\/dt>\s*<dd><code data-order-amount>—<\/code>/);
     assert.match(page, /class="payment-card"/);
-    assert.match(page, /class="code-panel"/);
+    assert.match(page, /class="demo-layout">\s*<div class="demo-panel">[\s\S]*?<div class="code-panel">[\s\S]*?<section class="integration-panel"/);
+    assert.match(page, /data-sdk-script/);
+    assert.match(page, /服务端下单[\s\S]*引入并初始化 SDK[\s\S]*发起支付[\s\S]*确认支付结果/);
+    assert.match(page, /<details class="integration-help">/);
+    assert.match(page, /aria-controls="pane-html">HTML<\/button>/);
     assert.match(page, /data-copy-code/);
-    assert.match(page, /src="shared\/demo-ui\.js"/);
-    assert.match(page, /environmentLabel.*PAYMENT_ENV_CONFIG\.label|PAYMENT_ENV_CONFIG\.label.*environmentLabel/s);
+    assert.match(page, /highlight\.js\/11\.9\.0\/styles\/github\.min\.css/);
+    assert.match(page, /type="module" src="shared\/demo-ui\.js"/);
+    assert.match(page, new RegExp(`data-payment-type="${paymentTypes[index]}"`));
+    assert.match(page, /id="paymentStatus" role="status"/);
   }
 
   assert.match(styles, /\.page-header \{[^}]*background: rgba\(255, 255, 255, 0\.97\);/s);
+  assert.match(styles, /\.demo-layout \{[^}]*grid-template-columns: minmax\([^)]*\) minmax\([^)]*\) minmax\([^)]*\);/);
   assert.match(styles, /\.demo-panel \{[^}]*background: var\(--sdk-canvas\);/s);
   assert.match(styles, /\.payment-card \{[^}]*border: 1px solid var\(--sdk-border\);/s);
+  assert.match(styles, /--sdk-code: #ffffff;/);
   assert.match(styles, /\.code-panel \{[^}]*background: var\(--sdk-code\);/s);
   assert.match(styles, /\.code-tab\.active \{[^}]*border-bottom-color: var\(--sdk-primary\);/s);
   assert.match(styles, /@media \(max-width: 960px\)/);
@@ -101,35 +105,200 @@ test("payment demo pages share the developer workspace contract", () => {
   assert.match(demoUiScript, /aria-selected/);
 });
 
-test("environment selection decodes its config and uses the _env query parameter with a sandbox fallback", () => {
-  assert.match(environmentScript, /encodedEnvironments/);
-  assert.match(environmentScript, /JSON\.parse\(new TextDecoder\(\)\.decode\(environmentBytes\)\)/);
-  assert.doesNotMatch(environmentScript, /http:\/\/localhost:9000|h5-dev\.gccpay\.cn|cashier-uat\.saudipays\.cn/);
-  assert.match(environmentScript, /get\("_env"\)/);
-  assert.match(environmentScript, /defaultEnvironment = "sg_sandbox"/);
-  assert.doesNotMatch(environmentScript, /restrictedHosts|demo_environment/);
-
-  const defaultRuntime = runEnvironmentScript("");
-  const localRuntime = runEnvironmentScript("?_env=local");
-  assert.equal(defaultRuntime.PAYMENT_ENV, "sg_sandbox");
-  assert.equal(defaultRuntime.PAYMENT_ENV_CONFIG.label, "SGate 沙箱环境");
-  assert.equal(localRuntime.PAYMENT_ENV, "local");
-  assert.equal(localRuntime.PAYMENT_ENV_CONFIG.label, "本地开发");
-  assert.equal(runEnvironmentScript("?_env=unknown").PAYMENT_ENV, "sg_sandbox");
+test("the original environment keys select their SDK and unknown keys fall back to SGate sandbox", () => {
+  assert.deepEqual(paymentEnvironment, {
+    label: "SGate 沙箱环境",
+    sdkUrl: "https://h5-dev.gccpay.cn/jssdk/gccpay.payment.sdk.1.0.0.js",
+    override: null,
+  });
+  const labels = {
+    local: "本地开发",
+    sg_sandbox: "SGate 沙箱环境",
+    sg_prod: "SGate 生产环境",
+    sd_sandbox: "SaudiPays 沙箱环境",
+    sd_prod: "SaudiPays 生产环境",
+  };
+  for (const [key, label] of Object.entries(labels)) {
+    const environment = getPaymentEnvironment(`?_env=${key}`);
+    assert.equal(environment.override, key);
+    assert.equal(environment.label, label);
+    assert.match(environment.sdkUrl, /\.payment\.sdk\.1\.0\.0\.js$/);
+  }
+  assert.deepEqual(getPaymentEnvironment("?_env=unknown"), paymentEnvironment);
+  assert.deepEqual(getPaymentEnvironment("?_env=constructor"), paymentEnvironment);
+  assert.doesNotMatch(homepage, /environmentSelect/);
 });
 
-test("all demo pages load the selected SDK dynamically", () => {
-  assert.doesNotMatch(homepage, /id="environmentSelect"|<option/);
-  assert.doesNotMatch(homepage, /setPaymentEnvironment/);
-  assert.match(homepage, /get\("_env"\)/);
-  assert.match(homepage, /&_env=\$\{encodeURIComponent\(PAYMENT_ENV\)\}/);
-  for (const page of demoPages) {
-    assert.match(page, /src="shared\/environment\.js"/);
-    assert.doesNotMatch(page, /src="https:\/\/h5-dev\.gccpay\.cn\/jssdk\//);
-    assert.match(page, /await loadPaymentSdk\(\)/);
+test("navigation forwards the environment override to payment pages and back to the homepage", () => {
+  assert.match(homepage, /getPaymentEnvironment\(window\.location\.search\)/);
+  assert.match(homepage, /&_env=\$\{encodeURIComponent\(override\)\}/);
+  assert.match(homepage, /encodeURIComponent\(orderId\)\}\$\{environmentQuery\}/);
+  assert.match(demoUiScript, /index\.html\?_env=\$\{encodeURIComponent\(override\)\}/);
+});
+
+test("the code tabs show the channel snippets and SDK loading is documented separately", () => {
+  assert.match(demoUiScript, /createPaymentSnippets\(paymentType, fields\)/);
+  assert.match(demoUiScript, /getElementById\("code-html"\)\.textContent = html/);
+  assert.match(demoUiScript, /getElementById\("code-js"\)\.textContent = javascript/);
+  assert.match(demoUiScript, /querySelector\("\[data-sdk-script\]"\)\.textContent = `<script src=\$\{JSON\.stringify\(sdkUrl\)\}><\/script>`/);
+  assert.doesNotMatch(demoUiScript, /<!doctype html>|initializePayment\.toString/);
+});
+
+async function runExample({ paymentType = "cardpay", orderId = "TEST_ORDER", init, load = "ready", applePay = true, protocol = "https:", snippet = false } = {}) {
+  const page = demoPages[paymentTypes.indexOf(paymentType)];
+  const fields = Array.from(page.matchAll(/id="([^"]+)"[^>]* data-sdk-field="([^"]+)"/g), ([, id, field]) => ({ id, dataset: { sdkField: field } }));
+  const paymentForm = { querySelectorAll: () => fields };
+  const status = { dataset: {}, textContent: "" };
+  const submitButton = fields.find(({ id }) => id === "submit");
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.addEventListener = (event, handler) => { submitButton[`on${event}`] = handler; };
+    submitButton.click = () => submitButton.onclick?.();
+  }
+  const listeners = {};
+  const calls = { sdkLoads: 0, submits: 0 };
+  class PaymentSDK {
+    constructor(...args) { calls.constructorArgs = args; }
+    on(event, handler) { listeners[event] = handler; }
+    async init(options) {
+      calls.options = options;
+      return init ? init(listeners) : { tgtCurrency: "SAR", tgtTradeAmt: "0.10" };
+    }
+    submit() { calls.submits++; }
+  }
+  const window = { ApplePaySession: applePay === null ? undefined : { canMakePayments: () => applePay } };
+  const document = {
+    getElementById: (id) => ({ container: paymentForm, paymentStatus: status })[id] ?? fields.find((field) => field.id === id),
+    createElement: () => ({}),
+    head: { appendChild(script) {
+      calls.sdkLoads++;
+      assert.equal(script.src, paymentEnvironment.sdkUrl);
+      if (load === "network-error") return script.onerror();
+      if (load === "ready") window.PaymentSDK = PaymentSDK;
+      script.onload();
+    } },
+  };
+  const location = { protocol, search: orderId ? `?orderId=${encodeURIComponent(orderId)}` : "" };
+  const context = { window, document, location, URLSearchParams };
+  const { html, javascript: source } = createPaymentSnippets(paymentType, fields);
+  let result;
+  if (snippet) {
+    await vm.runInNewContext(source, { ...context, PaymentSDK });
+  } else {
+    const example = vm.runInNewContext(`(${initializePayment.toString()})`, context);
+    result = await example(orderId, paymentType, paymentEnvironment.sdkUrl);
+  }
+  return { calls, listeners, paymentForm, html, source, status, submitButton, result };
+}
+
+test("all channels initialize the documented fields and bind the correct payment action", async () => {
+  const expected = {
+    cardpay: ["payerEmail", "cardHolderName", "cardNumber", "expiryDate", "cvv", "submit", "container", "saveAccount"],
+    applepay: ["applepay"],
+    stcpay: ["mobileNumber", "submit", "container", "saveAccount"],
+    tabby: ["payerEmail", "mobileNumber", "submit", "saveAccount"],
+    tamara: ["payerEmail", "mobileNumber", "submit", "saveAccount"],
+  };
+  for (const paymentType of paymentTypes) {
+    const { calls, paymentForm, status, submitButton, result } = await runExample({ paymentType });
+    assert.deepEqual(Object.keys(calls.options), expected[paymentType]);
+    assert.deepEqual(calls.constructorArgs.slice(0, 3), ["TEST_ORDER", paymentType, "online_payin"]);
+    if (paymentType === "cardpay" || paymentType === "stcpay") {
+      assert.equal(calls.constructorArgs[3], true);
+      assert.equal(calls.options.container, paymentForm);
+    } else {
+      assert.equal(calls.constructorArgs.length, 3);
+    }
+    assert.equal(status.textContent, "");
+    assert.deepEqual(result, { tgtCurrency: "SAR", tgtTradeAmt: "0.10" });
+    if (submitButton) {
+      assert.equal(calls.options.saveAccount, false);
+      assert.equal(submitButton.disabled, false);
+      submitButton.click();
+      assert.equal(calls.submits, 1);
+    }
   }
 });
 
-test("homepage does not render an environment selector", () => {
-  assert.doesNotMatch(homepage, /sdk-home__nav|environmentSelect|选择运行环境/);
+test("each merchant snippet runs on its own and contains only its payment method", async () => {
+  for (const paymentType of paymentTypes) {
+    const demo = await runExample({ paymentType });
+    const example = await runExample({ paymentType, snippet: true });
+    const fieldIds = demo.paymentForm.querySelectorAll().map(({ id }) => id);
+    const ids = [...example.html.matchAll(/id="([^"]+)"/g)].map(([, id]) => id);
+    const outerContainers = paymentType === "cardpay" || paymentType === "stcpay" ? ["container"] : [];
+    assert.deepEqual(ids, [...outerContainers, ...fieldIds, "paymentStatus"]);
+    assert.doesNotMatch(example.html, /<!doctype|<html|<head|<body|<style|<script|data-sdk-field/i);
+    assert.deepEqual(example.calls.constructorArgs, demo.calls.constructorArgs);
+    assert.deepEqual(Object.keys(example.calls.options).sort(), Object.keys(demo.calls.options).sort());
+    for (const otherType of paymentTypes.filter((type) => type !== paymentType)) {
+      assert.doesNotMatch(example.source, new RegExp(`"${otherType}"`));
+    }
+    assert.doesNotMatch(example.source, /createElement|data-sdk-field|sdkUrl|showStatus/);
+    if (paymentType === "applepay") {
+      assert.match(example.source, /canMakePayments/);
+      assert.doesNotMatch(example.source, /submit|saveAccount/);
+    } else {
+      assert.doesNotMatch(example.source, /Apple Pay|ApplePaySession/);
+      assert.equal(example.calls.options.saveAccount, false);
+      assert.equal(example.submitButton.disabled, false);
+      example.submitButton.click();
+      assert.equal(example.calls.submits, 1);
+    }
+  }
+});
+
+test("missing order and unsupported Apple Pay stop before loading the SDK and show the corresponding reason", async () => {
+  const missing = await runExample({ orderId: null });
+  assert.equal(missing.calls.sdkLoads, 0);
+  assert.equal(missing.submitButton.disabled, true);
+  assert.match(missing.status.textContent, /orderId/);
+
+  const httpWallet = await runExample({ paymentType: "applepay", protocol: "http:" });
+  assert.equal(httpWallet.calls.sdkLoads, 0);
+  assert.match(httpWallet.status.textContent, /当前支付页使用 HTTP/);
+
+  for (const applePay of [null, false]) {
+    const wallet = await runExample({ paymentType: "applepay", applePay });
+    assert.equal(wallet.calls.sdkLoads, 0);
+    assert.match(wallet.status.textContent, /当前设备或浏览器无法使用 Apple Pay/);
+  }
+
+  assert.match(demoPages[1], /class="wallet-button-preview"[^>]*disabled/);
+  assert.doesNotMatch(demoPages[1], /Apple 沙箱测试|apple-pay\/sandbox-testing/);
+  assert.match(styles, /\.wallet-button-host:not\(:empty\) \+ \.wallet-button-preview\s*\{\s*display: none/);
+});
+
+test("script and initialization failures leave submit disabled", async () => {
+  for (const load of ["network-error", "missing-constructor"]) {
+    const result = await runExample({ load });
+    assert.equal(result.submitButton.disabled, true);
+    assert.match(result.status.textContent, /SDK 脚本/);
+  }
+  for (const init of [() => false, () => undefined, () => { throw new Error("initialization rejected"); }]) {
+    const result = await runExample({ init });
+    assert.equal(result.submitButton.disabled, true);
+    assert.match(result.status.textContent, /初始化失败/);
+  }
+
+  const rejected = await runExample({ init(listeners) {
+    listeners.paymentError({ message: "Order expired" });
+    listeners.paymentError({ message: "Order info load failed" });
+    return undefined;
+  } });
+  assert.match(rejected.status.textContent, /Order expired/);
+});
+
+test("payment feedback keeps the detailed error and shows success as provisional", async () => {
+  const { listeners, status, submitButton } = await runExample({ paymentType: "tabby" });
+  listeners.paymentError({ type: "submitPaymentCallback" });
+  await Promise.resolve();
+  assert.match(status.textContent, /核对订单状态/);
+  listeners.paymentError({ error: "Payment declined" });
+  listeners.paymentError({ type: "submitPaymentCallback" });
+  await Promise.resolve();
+  assert.equal(status.textContent, "Payment declined");
+  listeners.paymentSuccess({});
+  assert.equal(submitButton.disabled, true);
+  assert.match(status.textContent, /服务端确认订单状态/);
 });
